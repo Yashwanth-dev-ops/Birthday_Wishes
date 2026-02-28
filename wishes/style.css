@@ -1,0 +1,823 @@
+:root {
+    --bg-color-1: #000000;
+    --bg-color-2: #0a0a0a;
+    --bg-color-3: #111111;
+    --bg-color-4: #171717;
+    --glass-bg: rgba(255, 255, 255, 0.03);
+    --glass-border: rgba(255, 255, 255, 0.05);
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Outfit', sans-serif;
+}
+
+body {
+    background-color: var(--bg-color-1);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    position: relative;
+}
+
+.background-animation {
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(45deg,
+            var(--bg-color-1),
+            var(--bg-color-2),
+            var(--bg-color-3),
+            var(--bg-color-4));
+    background-size: 400% 400%;
+    animation: gradientBG 15s ease infinite;
+    z-index: -1;
+}
+
+@keyframes gradientBG {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+.container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 2rem 2.5rem;
+    /* Reduced padding slightly to prevent overflow */
+    border-radius: 24px;
+    width: 90%;
+    max-width: 800px;
+    max-height: 98vh;
+    /* Allow it to take up almost the full screen if needed, without scrolling */
+    transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.9);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.container.visible {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+    pointer-events: all;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+
+.container.hidden {
+    transform: translate(-50%, -50%) scale(1.1);
+    opacity: 0;
+    pointer-events: none;
+}
+
+h1 {
+    font-size: 3.5rem;
+    font-weight: 900;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(to right, #fff, #cbd5e1);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -1px;
+}
+
+.subtitle {
+    font-size: 1.25rem;
+    color: var(--text-secondary);
+    margin-bottom: 2.5rem;
+    font-weight: 300;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+/* --- Interactive Gift Box --- */
+.gift-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1rem;
+    gap: 3rem;
+}
+
+.gift-message {
+    font-size: 1.25rem;
+    color: var(--text-secondary);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 300;
+    transition: all 0.5s ease;
+    text-align: center;
+    line-height: 1.5;
+}
+
+.gift-message.ready-text {
+    color: #4ade80;
+    font-weight: 500;
+    font-size: 1.5rem;
+    text-shadow: 0 0 15px rgba(74, 222, 128, 0.5);
+}
+
+.gift-container {
+    position: relative;
+    width: 150px;
+    height: 150px;
+    cursor: pointer;
+    perspective: 1000px;
+    /* 3D effect foundation */
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.gift-container:hover {
+    transform: scale(1.05);
+    /* slightly enlarge on hover */
+}
+
+/* Base "GLOW" behind the box to make it premium */
+.gift-container::before {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 160px;
+    height: 30px;
+    background: radial-gradient(ellipse at center, rgba(251, 191, 36, 0.6) 0%, rgba(0, 0, 0, 0) 70%);
+    filter: blur(10px);
+    z-index: -1;
+    transition: all 0.5s ease;
+}
+
+.gift-container.ready::before {
+    background: radial-gradient(ellipse at center, rgba(74, 222, 128, 0.8) 0%, rgba(0, 0, 0, 0) 70%);
+    filter: blur(15px);
+    animation: pulseBaseGlow 2s infinite alternate;
+}
+
+/* Main Box Body */
+.gift-box-body {
+    position: absolute;
+    bottom: 0;
+    width: 150px;
+    height: 110px;
+    background: linear-gradient(135deg, #be123c, #881337);
+    /* Deep premium red */
+    border-radius: 5px;
+    box-shadow: inset -10px -10px 20px rgba(0, 0, 0, 0.3),
+        inset 5px 5px 15px rgba(255, 255, 255, 0.2);
+    z-index: 10;
+}
+
+/* Vertical Ribbon on the Box Body */
+.gift-box-body::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 25px;
+    height: 100%;
+    background: linear-gradient(to bottom, #fbbf24, #d97706);
+    /* Gold ribbon */
+    box-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
+}
+
+/* The Lid */
+.gift-lid {
+    position: absolute;
+    top: 15px;
+    left: -10px;
+    width: 170px;
+    height: 30px;
+    background: linear-gradient(135deg, #f43f5e, #be123c);
+    border-radius: 5px;
+    box-shadow: 0 10px 15px rgba(0, 0, 0, 0.4),
+        inset 2px 2px 10px rgba(255, 255, 255, 0.3);
+    z-index: 12;
+    transform-origin: top right;
+    /* Allows it to flip open cleanly */
+    transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Ribbon on the Lid */
+.gift-lid::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 25px;
+    height: 100%;
+    background: linear-gradient(to bottom, #fcd34d, #f59e0b);
+}
+
+/* The Bow on top of the lid */
+.gift-bow {
+    position: absolute;
+    top: -15px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 40px;
+    z-index: 11;
+}
+
+.gift-bow::before,
+.gift-bow::after {
+    content: '';
+    position: absolute;
+    width: 35px;
+    height: 30px;
+    border: 8px solid #f59e0b;
+    /* Golden bow loops */
+    border-radius: 50% 50% 0 50%;
+    box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.2);
+    top: 5px;
+}
+
+.gift-bow::before {
+    left: -5px;
+    transform: rotate(-30deg);
+}
+
+.gift-bow::after {
+    right: -5px;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(30deg);
+}
+
+/* Animation States */
+.gift-container.ready {
+    animation: floatGift 3s ease-in-out infinite;
+}
+
+.gift-container.open .gift-lid {
+    transform: translateY(-40px) rotate(15deg) scale(1.05);
+    /* Throws lid up and off */
+    opacity: 0;
+}
+
+.gift-container.open .gift-bow {
+    transform: translate(-50%, -40px) scale(0);
+    /* Bow disappears with lid */
+    opacity: 0;
+    transition: all 0.4s ease;
+}
+
+/* Keyframes */
+@keyframes shake {
+
+    0%,
+    100% {
+        transform: translateX(0) rotate(0deg);
+    }
+
+    20% {
+        transform: translateX(-8px) rotate(-3deg);
+    }
+
+    40% {
+        transform: translateX(8px) rotate(3deg);
+    }
+
+    60% {
+        transform: translateX(-5px) rotate(-1deg);
+    }
+
+    80% {
+        transform: translateX(5px) rotate(1deg);
+    }
+}
+
+@keyframes floatGift {
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+@keyframes pulseBaseGlow {
+    0% {
+        transform: translateX(-50%) scale(1);
+        opacity: 0.6;
+    }
+
+    100% {
+        transform: translateX(-50%) scale(1.2);
+        opacity: 1;
+    }
+}
+
+.glowing-text {
+    font-size: 4rem;
+    background: linear-gradient(to right, #fbbf24, #f59e0b, #ea580c);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 40px rgba(245, 158, 11, 0.3);
+    margin-bottom: 0.5rem;
+    animation: float 4s ease-in-out infinite;
+}
+
+/* Blinking cursor for typing effect */
+.typing-active::after {
+    content: '|';
+    animation: blinkCursor 1s infinite alternate;
+    color: #f59e0b;
+    /* Golden cursor */
+    font-style: normal;
+}
+
+@keyframes float {
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+.message {
+    font-size: 1.4rem;
+    line-height: 1.8;
+    color: var(--text-primary);
+    margin-bottom: 2rem;
+    font-weight: 400;
+    font-family: 'Playfair Display', 'Times New Roman', serif;
+    font-style: italic;
+    min-height: 120px;
+    /* Prevent layout shift while typing */
+    position: relative;
+    display: inline-block;
+}
+
+
+/* Fade in effect for the message */
+.hidden-text {
+    opacity: 0 !important;
+    transform: translateY(10px) !important;
+    transition: none !important;
+    /* Force instant hide */
+}
+
+.fade-in-text {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 2s ease-in-out, transform 2s ease-in-out;
+}
+
+.glow-on-hover {
+    width: 220px;
+    height: 50px;
+    border: none;
+    outline: none;
+    color: #fff;
+    background: #111;
+    cursor: pointer;
+    position: relative;
+    z-index: 0;
+    border-radius: 25px;
+    font-size: 1.1rem;
+    font-weight: 500;
+    font-family: 'Outfit', sans-serif;
+    letter-spacing: 1px;
+    transition: 0.3s;
+}
+
+.glow-on-hover:before {
+    content: '';
+    background: linear-gradient(45deg, #ff0000, #ff7300, #fffb00, #48ff00, #00ffd5, #002bff, #7a00ff, #ff00c8, #ff0000);
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    background-size: 400%;
+    z-index: -1;
+    filter: blur(5px);
+    width: calc(100% + 4px);
+    height: calc(100% + 4px);
+    animation: glowing 20s linear infinite;
+    opacity: 0;
+    transition: opacity .3s ease-in-out;
+    border-radius: 25px;
+}
+
+.glow-on-hover:hover:before {
+    opacity: 1;
+}
+
+.glow-on-hover:after {
+    z-index: -1;
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: #111;
+    left: 0;
+    top: 0;
+    border-radius: 25px;
+}
+
+@keyframes glowing {
+    0% {
+        background-position: 0 0;
+    }
+
+    50% {
+        background-position: 400% 0;
+    }
+
+    100% {
+        background-position: 0 0;
+    }
+}
+
+/* --- Cake Styles --- */
+.cake-container {
+    position: relative;
+    width: 250px;
+    height: 200px;
+    margin: 1.5rem auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    transform: scale(0.85);
+}
+
+.cake-tier {
+    position: relative;
+    background: linear-gradient(145deg, #fceede, #f3d5b5);
+    /* Vanilla cake color */
+    border-radius: 10px;
+    box-shadow: inset -5px -5px 15px rgba(0, 0, 0, 0.1),
+        5px 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+.tier-bottom {
+    width: 200px;
+    height: 60px;
+    border-radius: 10px 10px 5px 5px;
+    background: linear-gradient(145deg, #a7e9af, #75c9b7);
+    /* Mint chocolate bottom */
+}
+
+.tier-middle {
+    width: 150px;
+    height: 50px;
+    margin-bottom: -10px;
+    z-index: 1;
+    background: linear-gradient(145deg, #ffb4a2, #e5989b);
+    /* Strawberry middle */
+}
+
+.tier-top {
+    width: 100px;
+    height: 40px;
+    margin-bottom: -10px;
+    z-index: 2;
+}
+
+/* --- Frosting --- */
+.frosting {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 20px;
+    background: #fff;
+    border-radius: 10px 10px 0 0;
+}
+
+.frosting::after {
+    content: '';
+    position: absolute;
+    top: 20px;
+    left: 0;
+    width: 100%;
+    height: 15px;
+    background: radial-gradient(circle at 10px 0, transparent 10px, #fff 11px);
+    background-size: 20px 20px;
+    background-position: -10px 0;
+}
+
+/* --- Candles --- */
+.candles {
+    position: absolute;
+    bottom: 120px;
+    /* Adjust based on cake height */
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100px;
+    display: flex;
+    justify-content: space-between;
+    z-index: 3;
+}
+
+.candle {
+    position: relative;
+    width: 12px;
+    height: 40px;
+    background: repeating-linear-gradient(-45deg,
+            #fff,
+            #fff 5px,
+            #ff003c 5px,
+            #ff003c 10px);
+    border-radius: 5px 5px 2px 2px;
+    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+.candle::before {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: 5px;
+    width: 2px;
+    height: 5px;
+    background: #444;
+    /* Wick */
+}
+
+/* Offset middle candle slightly higher */
+.candle.c2 {
+    bottom: 15px;
+}
+
+.candle.c1 {
+    bottom: 5px;
+}
+
+.candle.c3 {
+    bottom: 5px;
+}
+
+/* --- Flames --- */
+.flame {
+    position: absolute;
+    top: -25px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 15px;
+    height: 20px;
+    background: #ffcc00;
+    border-radius: 50% 50% 20% 20%;
+    box-shadow: 0 0 15px #ffcc00, 0 0 30px #ff6600, 0 0 50px #ff0000;
+    animation: flicker 0.1s infinite alternate;
+    cursor: pointer;
+    transition: opacity 0.3s ease;
+}
+
+.flame.extinguished {
+    animation: none;
+    box-shadow: none;
+}
+
+@keyframes flicker {
+    0% {
+        transform: translateX(-50%) scale(1);
+        opacity: 0.9;
+    }
+
+    100% {
+        transform: translateX(-50%) scale(1.1) skewX(2deg);
+        opacity: 1;
+    }
+}
+
+/* --- Balloons --- */
+#balloons-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    /* Let clicks pass through */
+    z-index: 100;
+    overflow: hidden;
+}
+
+.balloon {
+    position: absolute;
+    bottom: -100px;
+    width: 50px;
+    height: 65px;
+    border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+    animation: floatUp linear forwards;
+    opacity: 0.9;
+}
+
+/* Balloon string */
+.balloon::after {
+    content: '';
+    position: absolute;
+    bottom: -50px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.4);
+}
+
+@keyframes floatUp {
+    0% {
+        transform: translateY(0) rotate(0deg);
+    }
+
+    100% {
+        transform: translateY(-120vh) rotate(20deg);
+    }
+}
+
+/* --- Microphone Blow Feature --- */
+.mic-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 1rem;
+    margin-bottom: 0.5rem;
+    transition: opacity 0.5s ease;
+}
+
+.buttons-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1.5rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+    /* Allows wrapping on tiny screens */
+}
+
+.mic-instruction {
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+    font-style: italic;
+    animation: gentlePulse 2s infinite ease-in-out;
+}
+
+.mic-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: var(--text-primary);
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.mic-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.mic-btn.active {
+    background: rgba(74, 222, 128, 0.2);
+    border-color: #4ade80;
+    color: #4ade80;
+}
+
+@keyframes gentlePulse {
+
+    0%,
+    100% {
+        opacity: 0.7;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.05);
+    }
+}
+
+/* --- Golden Shower & Heartbeat Effect --- */
+.heartbeat {
+    animation: goldenHeartbeat 2.5s ease-in-out infinite;
+}
+
+@keyframes goldenHeartbeat {
+    0% {
+        transform: scale(1);
+        text-shadow: 0 0 10px rgba(255, 215, 0, 0.5), 0 0 20px rgba(255, 215, 0, 0.3);
+    }
+
+    50% {
+        transform: scale(1.05);
+        /* Gentle pulse */
+        text-shadow: 0 0 20px rgba(255, 215, 0, 0.9), 0 0 40px rgba(255, 140, 0, 0.7), 0 0 60px rgba(255, 215, 0, 0.5);
+        /* Intensive gold/orange glow */
+    }
+
+    100% {
+        transform: scale(1);
+        text-shadow: 0 0 10px rgba(255, 215, 0, 0.5), 0 0 20px rgba(255, 215, 0, 0.3);
+    }
+}
+
+@media (max-width: 768px) {
+    .container {
+        width: 95%;
+        padding: 1.5rem 1rem;
+        max-height: 100vh;
+        border-radius: 16px;
+    }
+
+    h1 {
+        font-size: 2rem !important;
+        margin-bottom: 0.5rem;
+    }
+
+    .glowing-text {
+        font-size: 2.5rem !important;
+        /* Smaller title on mobile */
+        margin-bottom: 0.5rem;
+    }
+
+    .message {
+        font-size: 1.1rem;
+        line-height: 1.5;
+        margin-bottom: 1rem;
+        min-height: 100px;
+        /* Reduced min-height for typing */
+    }
+
+    .gift-container {
+        transform: scale(0.7);
+        margin-top: 0;
+    }
+
+    .cake-container {
+        transform: scale(0.65);
+        /* Shrink cake for mobile */
+        margin: 0.5rem auto;
+    }
+
+    .mic-container {
+        margin-top: 0.5rem;
+    }
+
+    .mic-instruction {
+        font-size: 0.9rem;
+    }
+
+    .buttons-row {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    #celebrate-btn {
+        margin-top: 0 !important;
+        transform: scale(0.9);
+    }
+
+    .mystery-orb {
+        width: 120px;
+        height: 120px;
+    }
+
+    .ring-container {
+        width: 100px;
+        height: 100px;
+    }
+
+    .ring-inner span:first-child {
+        font-size: 2rem;
+    }
+}

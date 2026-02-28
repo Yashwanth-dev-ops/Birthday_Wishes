@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Counting down to Special Wishes</title>
+    <!-- Modern typography -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;900&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- Canvas Confetti for stunning fireworks effect -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+
+<body>
+    <div class="background-animation"></div>
+
+    <div id="countdown-container" class="container glass-panel visible">
+        <h1 style="font-size: 2.8rem; margin-bottom: 2rem;">A Special Moment Awaits</h1>
+
+        <!-- Interactive Gift Box Reveal -->
+        <div class="gift-wrapper">
+            <div class="gift-message" id="gift-message">Awaiting the special moment...</div>
+            <div class="gift-container" id="gift-box">
+                <div class="gift-lid"></div>
+                <div class="gift-box-body"></div>
+                <div class="gift-bow"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- The actual wishes container hidden initially -->
+    <div id="wishes-container" class="container glass-panel hidden">
+        <h1 class="glowing-text" id="wish-title" style="font-size: 3.5rem;"></h1>
+        <p class="message fade-in-text hidden-text" id="wish-message">From the endless laughter to the memories we’ve
+            built, your friendship is one of my life’s greatest gifts. I don't just value our past; I’m looking forward
+            to our future. I want you in my life forever</p>
+
+        <!-- Beautiful Cake Component -->
+        <div class="cake-container">
+            <div class="candles" id="candles">
+                <div class="candle c1">
+                    <div class="flame"></div>
+                </div>
+                <div class="candle c2">
+                    <div class="flame"></div>
+                </div>
+                <div class="candle c3">
+                    <div class="flame"></div>
+                </div>
+            </div>
+            <div class="cake-tier tier-top">
+                <div class="frosting"></div>
+            </div>
+            <div class="cake-tier tier-middle">
+                <div class="frosting"></div>
+            </div>
+            <div class="cake-tier tier-bottom"></div>
+        </div>
+
+        <!-- Microphone Blow Feature -->
+        <div class="mic-container hidden" id="mic-container">
+            <p class="mic-instruction" id="mic-instruction">Make a wish and blow out your candles...</p>
+        </div>
+
+        <div class="buttons-row">
+            <button id="mic-btn" class="mic-btn glow-on-hover">
+                <span>🎤 Enable Microphone to Blow</span>
+            </button>
+            <button id="celebrate-btn" class="glow-on-hover">Celebrate Again!</button>
+        </div>
+    </div>
+
+    <!-- Container for balloons floating up from the bottom -->
+    <div id="balloons-container"></div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
